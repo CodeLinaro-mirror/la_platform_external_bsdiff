@@ -19,17 +19,30 @@ package {
 license {
     name: "external_bsdiff_license",
     visibility: [":__subpackages__"],
-    license_kinds: ["SPDX-license-identifier-Apache-2.0","SPDX-license-identifier-BSD"],
+    license_kinds: [
+        "SPDX-license-identifier-Apache-2.0",
+        "SPDX-license-identifier-BSD",
+    ],
     license_text: ["LICENSE"],
+}
+
+// Allow internal includes to be referenced with the "bsdiff/" prefix in the
+// path, without giving the actions full visibility to everything in external/.
+gensrcs {
+    name: "bsdiff_rebased_internal_headers",
+    srcs: ["*.h"],
+    output: "bsdiff/$(in:relpath/base).h",
+    cmd: "mkdir -p $(genDir)/bsdiff && cp $(in) $(genDir)/bsdiff",
 }
 
 cc_defaults {
     name: "bsdiff_defaults",
     host_supported: true,
-    static_libs: ["libbz", "libbrotli"],
-    // Allow internal includes to be referenced with the "bsdiff/" prefix in the
-    // path.
-    include_dirs: ["external"],
+    static_libs: [
+        "libbz",
+        "libbrotli",
+    ],
+    generated_headers: ["bsdiff_rebased_internal_headers"],
     export_include_dirs: ["include"],
     cflags: [
         "-D_FILE_OFFSET_BITS=64",
